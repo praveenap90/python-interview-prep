@@ -4635,6 +4635,309 @@ if p_value &lt; 0.05:
 else:
     print("Not statistically significant -- could plausibly be noise")</pre>
         <p><strong>Why this matters:</strong> the raw "8% lift" number means nothing on its own — the z-test converts it into "is this difference bigger than we'd expect from random variation alone," which is the actual question a stakeholder is asking.</p>`,
+      statcheat: `<p>A one-page revision sheet: 12 concepts, each with a memory hook and the classic mistake. Topics 1&ndash;4 are for everyone, 5&ndash;8 lean toward analysts, and 9&ndash;12 lean toward data engineers. For depth see the <strong>PMF, PDF, CDF</strong> and <strong>Distributions</strong> tabs.</p>
+<div style="border:1px solid var(--rule); border-radius:10px; padding:14px 18px; margin:0 0 16px; background:var(--card-bg);">
+<h4 style="margin-top:0;">Quick map</h4>
+<p style="color:var(--ink-soft);">Topics 1&ndash;4 are for everyone, 5&ndash;8 lean toward analysts, and 9&ndash;12 lean toward data engineers.</p>
+<div style="overflow-x:auto;"><table>
+<tr><th>#</th><th>Topic</th><th>Core question it answers</th><th>Who leans on it</th></tr>
+<tr><td>1</td><td>Descriptive statistics</td><td>What does the data look like?</td><td>Both</td></tr>
+<tr><td>2</td><td>Distributions</td><td>What shape does it have?</td><td>Both</td></tr>
+<tr><td>3</td><td>Sampling and bias</td><td>Can I trust this slice?</td><td>Both</td></tr>
+<tr><td>4</td><td>Data quality statistics</td><td>Is the data broken or drifting?</td><td>Both</td></tr>
+<tr><td>5</td><td>Inference</td><td>How sure am I about this number?</td><td>Analyst</td></tr>
+<tr><td>6</td><td>A/B testing</td><td>Did the change cause the lift?</td><td>Analyst</td></tr>
+<tr><td>7</td><td>Relationships</td><td>Do two things move together?</td><td>Analyst</td></tr>
+<tr><td>8</td><td>Time series basics</td><td>What is the trend and the season?</td><td>Analyst</td></tr>
+<tr><td>9</td><td>Profiling and validation</td><td>Does each column look right?</td><td>Engineer</td></tr>
+<tr><td>10</td><td>Sampling for scale</td><td>How do I answer cheaply on huge data?</td><td>Engineer</td></tr>
+<tr><td>11</td><td>Aggregation correctness</td><td>Can this number be summed or averaged?</td><td>Engineer</td></tr>
+<tr><td>12</td><td>Basic probability</td><td>How likely is this event?</td><td>Both</td></tr>
+</table></div>
+</div>
+
+<div style="border:1px solid var(--rule); border-radius:10px; padding:14px 18px; margin:0 0 16px; background:var(--card-bg);">
+<h4 style="margin-top:0;">1. Descriptive statistics</h4>
+<p style="color:var(--ink-soft);">Summarize a column with one number for its centre and one for its spread; always report both.</p>
+<div style="overflow-x:auto;"><table>
+<tr><th>Idea</th><th>What it tells you</th><th>Memory hook</th></tr>
+<tr><td>Mean</td><td>Average, pulled by outliers</td><td>Balance point; a billionaire drags it</td></tr>
+<tr><td>Median</td><td>Middle value, ignores outliers</td><td>The middle seat in a line</td></tr>
+<tr><td>Mode</td><td>Most frequent value</td><td>Most popular ("a la mode")</td></tr>
+<tr><td>Range</td><td>Max minus min</td><td>The two extremes only</td></tr>
+<tr><td>Variance / std dev</td><td>Typical distance from the mean</td><td>The average miss, in original units</td></tr>
+<tr><td>Percentile (p50, p90, p99)</td><td>Value below which that % of rows fall</td><td>p99 latency = the slow tail users feel</td></tr>
+<tr><td>IQR</td><td>p75 minus p25, the middle 50%</td><td>The box in a box plot</td></tr>
+<tr><td>Skewness</td><td>Which side the long tail is on</td><td>Tail points the way</td></tr>
+</table></div>
+<p style="margin:12px 0 4px;"><strong>Rules of thumb</strong></p>
+<ul>
+<li>Right-skewed data (salary, price, response time): mean &gt; median, so report the median.</li>
+<li>Roughly symmetric data: mean and median agree, so either works.</li>
+<li>Outlier fence: below Q1 &minus; 1.5&times;IQR or above Q3 + 1.5&times;IQR is flagged.</li>
+</ul>
+<div style="background:#fff4d6; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Mnemonic:</b> <i>Centre, Spread, Shape.</i> Never describe a column without all three.</div>
+<div style="background:#fde8e8; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Classic mistake:</b> quoting the mean of skewed data, or averaging averages.</div>
+</div>
+
+<div style="border:1px solid var(--rule); border-radius:10px; padding:14px 18px; margin:0 0 16px; background:var(--card-bg);">
+<h4 style="margin-top:0;">2. Distributions</h4>
+<p style="color:var(--ink-soft);">A distribution says which values a variable takes and how often; match the real-world process to the distribution.</p>
+<div style="overflow-x:auto;"><table>
+<tr><th>Distribution</th><th>Use it when</th><th>Memory hook</th></tr>
+<tr><td>Bernoulli</td><td>One yes/no trial (clicked or not)</td><td>One coin flip</td></tr>
+<tr><td>Binomial</td><td>Count of successes in n trials</td><td>Many coin flips, add them up</td></tr>
+<tr><td>Poisson</td><td>Count of events per time window (orders per hour)</td><td>Events per window, mean = variance</td></tr>
+<tr><td>Normal</td><td>Sums and averages, measurement noise</td><td>The bell; 68-95-99.7 within 1, 2, 3 std devs</td></tr>
+<tr><td>Exponential</td><td>Wait time between Poisson events</td><td>Time until the next order</td></tr>
+<tr><td>Log-normal</td><td>Positive, right-skewed (price, income, file size)</td><td>Multiplying effects; log of it looks normal</td></tr>
+</table></div>
+<p style="margin:12px 0 4px;"><strong>PMF, PDF, CDF</strong></p>
+<ul>
+<li><b>PMF</b> (discrete): probability of exactly this value. Bars sum to 1.</li>
+<li><b>PDF</b> (continuous): density at a value. Area under the curve gives probability; one point has probability 0.</li>
+<li><b>CDF</b>: probability of this value or less. Climbs from 0 to 1; the PDF is its slope.</li>
+</ul>
+<p><b>Central limit theorem:</b> averages of many independent samples look normal, whatever the original shape. This is why confidence intervals and t-tests work on skewed data given enough rows.</p>
+<div style="background:#fff4d6; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Mnemonic:</b> <i>PMF counts, PDF measures, CDF accumulates.</i></div>
+<div style="background:#fde8e8; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Classic mistake:</b> assuming normal for everything; check the histogram first, and use the median or a log scale for skewed columns.</div>
+</div>
+
+<div style="border:1px solid var(--rule); border-radius:10px; padding:14px 18px; margin:0 0 16px; background:var(--card-bg);">
+<h4 style="margin-top:0;">3. Sampling and bias</h4>
+<p style="color:var(--ink-soft);">A sample is only as good as how it was picked: more rows never fix a biased selection.</p>
+<ul>
+<li><b>Population:</b> everyone you care about. <b>Sample:</b> the rows you actually have.</li>
+<li><b>Random sample:</b> every unit has an equal chance of being picked.</li>
+</ul>
+<div style="overflow-x:auto;"><table>
+<tr><th>Bias</th><th>What goes wrong</th><th>Example</th></tr>
+<tr><td>Selection</td><td>The way rows get in skews who is included</td><td>Analysing only users who completed signup</td></tr>
+<tr><td>Survivorship</td><td>Only the winners remain in the data</td><td>Studying active accounts, ignoring churned ones</td></tr>
+<tr><td>Non-response</td><td>Those who answer differ from those who don't</td><td>Survey replies from happy customers only</td></tr>
+<tr><td>Sampling frame</td><td>The list you sample from misses people</td><td>Phone survey that excludes mobile-only users</td></tr>
+</table></div>
+<div style="background:#fff4d6; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Memory hook:</b> <i>Who is missing?</i> Ask it of every dataset before trusting a result.</div>
+<div style="background:#fde8e8; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Classic mistake:</b> believing a huge sample is safe. A million biased rows give a very precise wrong answer.</div>
+</div>
+
+<div style="border:1px solid var(--rule); border-radius:10px; padding:14px 18px; margin:0 0 16px; background:var(--card-bg);">
+<h4 style="margin-top:0;">4. Data quality statistics</h4>
+<p style="color:var(--ink-soft);">Turn "this looks off" into a measurable check: missing, duplicated, odd, drifting.</p>
+<div style="overflow-x:auto;"><table>
+<tr><th>Check</th><th>How to measure</th><th>Memory hook</th></tr>
+<tr><td>Missing data</td><td>Null % per column; ask why it is missing</td><td>MCAR, MAR, MNAR: random, explained by other columns, or caused by the value itself</td></tr>
+<tr><td>Duplicates</td><td>Rows sharing the same key</td><td>count(*) vs count(distinct key)</td></tr>
+<tr><td>Outliers (z-score)</td><td>(value &minus; mean) / std dev; flag beyond &plusmn;3</td><td>Std devs from the mean</td></tr>
+<tr><td>Outliers (IQR rule)</td><td>Outside Q1 &minus; 1.5&times;IQR or Q3 + 1.5&times;IQR</td><td>Works on skewed data</td></tr>
+<tr><td>Drift</td><td>Compare today's distribution to a baseline</td><td>The data quietly changed under you</td></tr>
+</table></div>
+<p><b>Order of worry:</b> MNAR is worst (high earners skipping the income field), then MAR, then MCAR.</p>
+<div style="background:#fff4d6; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Mnemonic:</b> <i>Missing, Duplicated, Odd, Drifting</i> (M-D-O-D).</div>
+<div style="background:#fde8e8; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Classic mistake:</b> deleting outliers or filling nulls with the mean before asking whether they are real or meaningful.</div>
+</div>
+
+<div style="border:1px solid var(--rule); border-radius:10px; padding:14px 18px; margin:0 0 16px; background:var(--card-bg);">
+<h4 style="margin-top:0;">5. Inference</h4>
+<p style="color:var(--ink-soft);">Use a sample to say something about the population, and how sure you are.</p>
+<div style="overflow-x:auto;"><table>
+<tr><th>Term</th><th>Plain meaning</th><th>Memory hook</th></tr>
+<tr><td>Standard error</td><td>How much a statistic wobbles between samples: std dev / &radic;n</td><td>Four times the rows halves the error</td></tr>
+<tr><td>Confidence interval</td><td>Range likely to contain the true value; 95% means the method catches it 95% of the time</td><td>Estimate &plusmn; about 2 standard errors</td></tr>
+<tr><td>Null hypothesis (H0)</td><td>"No effect, no difference"</td><td>Innocent until proven guilty</td></tr>
+<tr><td>p-value</td><td>Chance of data this extreme if H0 were true</td><td>Surprise score; low = surprising</td></tr>
+<tr><td>Significance level (&alpha;)</td><td>Cut-off for p, usually 0.05</td><td>The false-alarm budget</td></tr>
+<tr><td>Type I error</td><td>False alarm: reject a true H0</td><td>Convicting the innocent</td></tr>
+<tr><td>Type II error</td><td>Miss: keep a false H0</td><td>Letting the guilty go</td></tr>
+<tr><td>Power</td><td>Chance of catching a real effect (1 &minus; Type II)</td><td>Sensitivity; aim for 80%</td></tr>
+</table></div>
+<p style="margin:12px 0 4px;"><strong>Which test, quickly</strong></p>
+<ul>
+<li>Compare two means: t-test.</li>
+<li>Compare counts or proportions across categories: chi-square.</li>
+<li>Compare 3 or more means: ANOVA.</li>
+<li>Very skewed or tiny data: non-parametric, such as Mann-Whitney.</li>
+</ul>
+<p><b>Many tests at once:</b> run 20 tests at &alpha; = 0.05 and about one fires by luck. Tighten the threshold (Bonferroni: &alpha; divided by the number of tests).</p>
+<div style="background:#fff4d6; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Mnemonic:</b> <i>p is the surprise, not the proof.</i></div>
+<div style="background:#fde8e8; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Classic mistake:</b> reading p = 0.03 as "97% chance the effect is real". It is not the probability the hypothesis is true.</div>
+</div>
+
+<div style="border:1px solid var(--rule); border-radius:10px; padding:14px 18px; margin:0 0 16px; background:var(--card-bg);">
+<h4 style="margin-top:0;">6. A/B testing</h4>
+<p style="color:var(--ink-soft);">A randomized experiment: split users by chance, change one thing, compare a metric chosen in advance.</p>
+<ol>
+<li><b>Hypothesis:</b> state the change and the metric it should move.</li>
+<li><b>Randomize:</b> assign users by chance so groups are alike except for the change.</li>
+<li><b>Sample size:</b> fix it up front from baseline rate, smallest lift you care about, &alpha; and power.</li>
+<li><b>Run the full duration:</b> cover whole weeks.</li>
+<li><b>Test once:</b> compare at the planned end, on the pre-chosen metric.</li>
+<li><b>Decide:</b> significant <i>and</i> big enough to matter.</li>
+</ol>
+<p style="margin:12px 0 4px;"><strong>Check before you trust it</strong></p>
+<ul>
+<li>Sample ratio: planned 50/50 but got 52/48 on large traffic means assignment is broken.</li>
+<li>One change at a time, or you cannot say what caused the lift.</li>
+<li>Significant is not the same as important; look at effect size and its interval.</li>
+</ul>
+<div style="background:#fff4d6; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Mnemonic:</b> <i>Plan, Randomize, Wait, Test</i> (P-R-W-T). Peeking breaks the "Wait".</div>
+<div style="background:#fde8e8; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Classic mistake:</b> stopping the moment the dashboard turns significant. Repeated peeking inflates false positives well above 5%.</div>
+</div>
+
+<div style="border:1px solid var(--rule); border-radius:10px; padding:14px 18px; margin:0 0 16px; background:var(--card-bg);">
+<h4 style="margin-top:0;">7. Relationships between variables</h4>
+<p style="color:var(--ink-soft);">Correlation tells you two things move together; it never tells you why.</p>
+<div style="overflow-x:auto;"><table>
+<tr><th>Idea</th><th>Meaning</th><th>Memory hook</th></tr>
+<tr><td>Correlation (r)</td><td>Strength and direction of a straight-line link, &minus;1 to +1</td><td>0 = no line, &plusmn;1 = perfect line</td></tr>
+<tr><td>Correlation &ne; causation</td><td>A third factor or chance may explain it</td><td>Ice cream sales and drownings both rise in summer</td></tr>
+<tr><td>Confounder</td><td>Hidden variable driving both</td><td>The weather behind both</td></tr>
+<tr><td>Simpson's paradox</td><td>A trend in each group reverses when groups are combined</td><td>Always slice by the obvious groups</td></tr>
+<tr><td>Regression</td><td>Fitted line predicting y from x; slope = change in y per unit of x</td><td>"How much for one more?"</td></tr>
+<tr><td>R&sup2;</td><td>Share of variation the model explains</td><td>How much of the wiggle is captured</td></tr>
+</table></div>
+<ul>
+<li>Plot it first; r misses curves and is distorted by outliers.</li>
+<li>Skewed or ranked data: use Spearman instead of Pearson.</li>
+<li>Only an experiment proves cause.</li>
+</ul>
+<div style="background:#fff4d6; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Mnemonic:</b> <i>Plot, Correlate, Control, then Claim.</i></div>
+<div style="background:#fde8e8; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Classic mistake:</b> saying "X causes Y" from a correlation in observational data.</div>
+</div>
+
+<div style="border:1px solid var(--rule); border-radius:10px; padding:14px 18px; margin:0 0 16px; background:var(--card-bg);">
+<h4 style="margin-top:0;">8. Time series basics</h4>
+<p style="color:var(--ink-soft);">Split a metric ordered by time into trend, seasonality and noise before judging any change.</p>
+<div style="overflow-x:auto;"><table>
+<tr><th>Part</th><th>Meaning</th><th>Memory hook</th></tr>
+<tr><td>Trend</td><td>Long-run direction</td><td>The slope of the year</td></tr>
+<tr><td>Seasonality</td><td>Repeating pattern (weekly, monthly, holiday)</td><td>The calendar's rhythm</td></tr>
+<tr><td>Noise</td><td>Random leftover</td><td>Ignore small wiggles</td></tr>
+<tr><td>Moving average</td><td>Average of the last k points; smooths noise</td><td>A blur filter</td></tr>
+<tr><td>Year over year</td><td>Compare to the same period last year</td><td>Removes seasonality in one move</td></tr>
+<tr><td>Month over month</td><td>Compare to the previous month</td><td>Gets fooled by seasons</td></tr>
+</table></div>
+<ul>
+<li>Compare like with like: this Monday vs last Monday.</li>
+<li>Use a rolling 7-day average to see through weekday swings.</li>
+<li>Do not shuffle time-ordered data for train and test; split by date.</li>
+</ul>
+<div style="background:#fff4d6; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Mnemonic:</b> <i>T-S-N: Trend, Season, Noise.</i></div>
+<div style="background:#fde8e8; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Classic mistake:</b> calling a December spike a trend when it is seasonality; check the same month in earlier years.</div>
+</div>
+
+<div style="border:1px solid var(--rule); border-radius:10px; padding:14px 18px; margin:0 0 16px; background:var(--card-bg);">
+<h4 style="margin-top:0;">9. Data profiling and validation</h4>
+<p style="color:var(--ink-soft);">Profiling measures what each column contains; validation turns those measurements into rules that alert you when a load goes wrong.</p>
+<div style="overflow-x:auto;"><table>
+<tr><th>Profile metric</th><th>Question it answers</th><th>Validation rule example</th></tr>
+<tr><td>Row count</td><td>Did the load arrive in full?</td><td>Today's count within &plusmn;20% of the 7-day average</td></tr>
+<tr><td>Null %</td><td>Is a required field filling in?</td><td>order_id null % = 0</td></tr>
+<tr><td>Distinct count / uniqueness</td><td>Are keys unique?</td><td>count(*) = count(distinct order_id)</td></tr>
+<tr><td>Min / max / percentiles</td><td>Are values believable?</td><td>0 &le; discount &le; 100</td></tr>
+<tr><td>Category frequencies</td><td>Did new or odd values appear?</td><td>status in an allowed list</td></tr>
+<tr><td>Freshness</td><td>Is the data up to date?</td><td>max(updated_at) within 2 hours</td></tr>
+<tr><td>Referential integrity</td><td>Do foreign keys have parents?</td><td>Every order has a customer</td></tr>
+</table></div>
+<p><b>Statistical alerts:</b> compare each metric to its own history, such as a z-score on row count beyond &plusmn;3, instead of a fixed number that goes stale.</p>
+<div style="background:#fff4d6; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Mnemonic:</b> <i>Count, Null, Unique, Range, Fresh</i> (C-N-U-R-F).</div>
+<div style="background:#fde8e8; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Classic mistake:</b> checking only that the pipeline ran, not that the numbers inside look right.</div>
+</div>
+
+<div style="border:1px solid var(--rule); border-radius:10px; padding:14px 18px; margin:0 0 16px; background:var(--card-bg);">
+<h4 style="margin-top:0;">10. Sampling for scale</h4>
+<p style="color:var(--ink-soft);">On very large tables, answer with a well-chosen sample or a compact sketch instead of scanning everything.</p>
+<div style="overflow-x:auto;"><table>
+<tr><th>Technique</th><th>How it works</th><th>Use it for</th></tr>
+<tr><td>Simple random</td><td>Every row has an equal chance</td><td>Quick exploration, unbiased estimates</td></tr>
+<tr><td>Stratified</td><td>Sample within each group</td><td>Keeping small groups represented</td></tr>
+<tr><td>Systematic</td><td>Every k-th row</td><td>Cheap, but breaks if data has a repeating pattern</td></tr>
+<tr><td>Hash-based</td><td>Keep rows whose key hashes below a cutoff</td><td>Same users in every sample, reproducible joins</td></tr>
+<tr><td>HyperLogLog</td><td>Tiny sketch estimating distinct counts</td><td>Unique users over billions of events</td></tr>
+<tr><td>Percentile sketch (t-digest)</td><td>Compact summary of a distribution</td><td>p50, p95, p99 without sorting everything</td></tr>
+</table></div>
+<ul>
+<li>Sample by user or key, not by row, when events belong together.</li>
+<li>Sketches give approximate answers with a known small error.</li>
+<li>Keep the seed or hash rule so results are reproducible.</li>
+</ul>
+<div style="background:#fff4d6; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Memory hook:</b> <i>Sample the rows, sketch the counts.</i></div>
+<div style="background:#fde8e8; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Classic mistake:</b> random-sampling rows where one user has thousands of events; the user-level picture becomes distorted.</div>
+</div>
+
+<div style="border:1px solid var(--rule); border-radius:10px; padding:14px 18px; margin:0 0 16px; background:var(--card-bg);">
+<h4 style="margin-top:0;">11. Aggregation correctness</h4>
+<p style="color:var(--ink-soft);">Before you sum or average a measure, ask whether adding it up is meaningful.</p>
+<div style="overflow-x:auto;"><table>
+<tr><th>Type</th><th>Can you sum it?</th><th>Example</th><th>Memory hook</th></tr>
+<tr><td>Additive</td><td>Across every dimension</td><td>Revenue, units sold</td><td>Add freely</td></tr>
+<tr><td>Semi-additive</td><td>Across some, not across time</td><td>Account balance, inventory</td><td>Sum across accounts, never across days</td></tr>
+<tr><td>Non-additive</td><td>Never</td><td>Ratios, averages, percentages, distinct counts</td><td>Recompute from the parts</td></tr>
+</table></div>
+<ul>
+<li><b>Average of averages is wrong.</b> Use total revenue divided by total orders, not the mean of each store's average.</li>
+<li><b>Ratios:</b> sum numerator and denominator separately, then divide.</li>
+<li><b>Distinct counts:</b> daily uniques cannot be added into monthly uniques.</li>
+<li><b>One-to-many joins</b> inflate sums; check the grain before aggregating.</li>
+</ul>
+<div style="background:#fff4d6; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Mnemonic:</b> <i>Sum the parts, then divide.</i></div>
+<div style="background:#fde8e8; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Classic mistake:</b> averaging per-group averages, or summing a balance over time.</div>
+</div>
+
+<div style="border:1px solid var(--rule); border-radius:10px; padding:14px 18px; margin:0 0 16px; background:var(--card-bg);">
+<h4 style="margin-top:0;">12. Basic probability</h4>
+<p style="color:var(--ink-soft);">A number from 0 to 1 for how likely an event is; four rules cover most interview questions.</p>
+<div style="overflow-x:auto;"><table>
+<tr><th>Rule</th><th>Formula</th><th>Memory hook</th></tr>
+<tr><td>Complement</td><td>P(not A) = 1 &minus; P(A)</td><td>"At least one" = 1 minus "none"</td></tr>
+<tr><td>Addition (either)</td><td>P(A or B) = P(A) + P(B) &minus; P(A and B)</td><td>Subtract the overlap counted twice</td></tr>
+<tr><td>Independent events</td><td>P(A and B) = P(A) &times; P(B)</td><td>Multiply for "and"</td></tr>
+<tr><td>Conditional</td><td>P(A given B) = P(A and B) / P(B)</td><td>Shrink the world to B</td></tr>
+</table></div>
+<p><b>Bayes' rule</b> flips a conditional:</p>
+<div style="font-family:ui-monospace,Menlo,Consolas,monospace; background:#e6f4ea; padding:8px 12px; border-radius:8px; display:inline-block; margin:6px 0;">P(A | B) = P(B | A) &middot; P(A) / P(B)</div>
+<p><b>Expected value</b> is the probability-weighted average outcome: sum of (value &times; probability).</p>
+<p><b>Worked example:</b> a test catches 90% of cases and wrongly flags 5% of healthy people. If only 1% have the condition, most positives are false alarms because the healthy group is so large. Always weigh the base rate.</p>
+<div style="background:#fff4d6; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Mnemonic:</b> <i>OR adds, AND multiplies, GIVEN shrinks the world.</i></div>
+<div style="background:#fde8e8; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Classic mistake:</b> confusing P(A given B) with P(B given A), and ignoring the base rate.</div>
+</div>
+
+<div style="border:1px solid var(--rule); border-radius:10px; padding:14px 18px; margin:0 0 16px; background:var(--card-bg);">
+<h4 style="margin-top:0;">Traps to avoid</h4>
+<p style="color:var(--ink-soft);">Five mistakes cause most wrong conclusions; learn the fix for each.</p>
+<div style="overflow-x:auto;"><table>
+<tr><th>Trap</th><th>What goes wrong</th><th>Fix</th></tr>
+<tr><td>Averaging averages; mean on skewed data</td><td>Group sizes ignored; outliers drag the mean</td><td>Weighted average from totals; report the median</td></tr>
+<tr><td>Reading the p-value as "probability the hypothesis is true"</td><td>It only measures surprise if there were no effect</td><td>Report effect size and a confidence interval</td></tr>
+<tr><td>Stopping an experiment when it first looks significant</td><td>Peeking inflates false positives</td><td>Fix sample size and end date in advance</td></tr>
+<tr><td>Treating correlation as cause</td><td>A confounder or chance explains the link</td><td>Run an experiment, or control for confounders</td></tr>
+<tr><td>Ignoring skew and outliers before modelling</td><td>Estimates and tests get distorted</td><td>Plot first; log transform, robust measures, IQR rule</td></tr>
+</table></div>
+<div style="background:#fff4d6; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>Memory hook:</b> <i>Mean, p, peek, cause, skew</i> &mdash; five words, five traps.</div>
+</div>
+
+<div style="border:1px solid var(--rule); border-radius:10px; padding:14px 18px; margin:0 0 16px; background:var(--card-bg);">
+<h4 style="margin-top:0;">Study order and memory tricks</h4>
+<p style="color:var(--ink-soft);">Learn in this order, because each step uses the one before it.</p>
+<ol>
+<li>Descriptive statistics and distributions</li>
+<li>Sampling and bias</li>
+<li>Confidence intervals and hypothesis testing</li>
+<li>Correlation, then regression</li>
+<li>A/B testing</li>
+<li>Time series and data-quality monitoring</li>
+</ol>
+<p style="margin:12px 0 4px;"><strong>Ways to make it stick</strong></p>
+<ul>
+<li><b>Teach it:</b> explain each topic aloud in one minute, with one real example.</li>
+<li><b>Recall, don't reread:</b> cover the "What it tells you" column and recite it from the hook.</li>
+<li><b>Space it:</b> review after 1 day, 1 week, then 1 month.</li>
+<li><b>Practice with data:</b> compute each idea once in SQL or Python.</li>
+<li><b>Interview line for each topic:</b> definition, a memory hook, one classic mistake.</li>
+</ul>
+<div style="background:#fff4d6; border-radius:8px; padding:8px 12px; margin:10px 0;"><b>One-line recall:</b> <i>Centre-Spread-Shape, Who-is-missing, p-is-surprise, Plot-before-claim, Sum-the-parts, OR-adds-AND-multiplies.</i></div>
+</div>
+`,
       tips: `
         <h4>Common mistakes → exam tips</h4>
         <ul class="tip-list">
@@ -12150,7 +12453,7 @@ MODULES.forEach(m => {
   moduleGrid.appendChild(card);
 });
 
-const TAB_LABELS = { pmfcdf: "PMF, PDF, CDF", distributions: "Distributions", overview: "Overview", workflow: "Workflow", concepts: "Concepts", example: "Example", charts: "Charts", diagram: "Flowchart", filtering: "Filtering Charts", indexing: "Indexing Cheat Sheet", colrow: "Column & Row Filters", strdate: "String & Date Filters", numnull: "Numeric, Null & Multi", datetime: "Datetime", numeric: "Numeric", missing: "Missing Data", dummies: "Dummies", patterns: "Patterns", groups: "Groups & Lookarounds", functions: "Functions", cleaning: "Cleaning Text", correlation: "Correlation Chart", missingchart: "Missing Chart", cleancharts: "Cleaning Charts", fecharts: "Transform Charts", edacharts: "Exploration Chart", pandasio: "Pandas File I/O", chartstyles: "Chart Styles", controlflow: "Control Flow", lambdamap: "Lambda, map & filter", pkgimports: "Modules & packages", stdlib: "Standard library", fhreadwrite: "Read & Write", fhwrite: "Writing Files", fhbinary: "Binary Files", fhcopy: "Copying Files", fhfolders: "Folders & Paths", fhinterview: "Interview", commonerrors: "Common Errors", recipes: "Recipes", condlogic: "Conditional Logic", binning: "Binning", mergeconcat: "Merge vs Concat", identifiers: "Exclude Identifiers", dataprep: "Data Prep Steps", features: "Feature Engineering Steps", selection: "Feature Selection", scaling: "Feature Scaling", pipeline: "End-to-End Pipeline", interviewchurn: "Churn Example", interviewbnpl: "BNPL Example", interviewretail: "Retail Example", tokenization: "Tokenization", nlpcleaning: "Cleaning & Stop Words", stemlemma: "Stemming vs Lemmatization", posner: "POS & Named Entities", vectorize: "Text to Numbers", nlpexample: "One Example, Every Step", nlppipeline: "Pipeline & Interview", dmdesign: "Design: Levels, ER, Normalization & Physical", dmwarehouse: "Warehouse: Star Schema & SCD", dmphys: "Physical Design", dminterview: "Interview Approach", gbpivot: "GroupBy vs Pivot", dbconnect: "Connect & Query", tips: "Exam Tips" };
+const TAB_LABELS = { statcheat: "Cheat Sheet", pmfcdf: "PMF, PDF, CDF", distributions: "Distributions", overview: "Overview", workflow: "Workflow", concepts: "Concepts", example: "Example", charts: "Charts", diagram: "Flowchart", filtering: "Filtering Charts", indexing: "Indexing Cheat Sheet", colrow: "Column & Row Filters", strdate: "String & Date Filters", numnull: "Numeric, Null & Multi", datetime: "Datetime", numeric: "Numeric", missing: "Missing Data", dummies: "Dummies", patterns: "Patterns", groups: "Groups & Lookarounds", functions: "Functions", cleaning: "Cleaning Text", correlation: "Correlation Chart", missingchart: "Missing Chart", cleancharts: "Cleaning Charts", fecharts: "Transform Charts", edacharts: "Exploration Chart", pandasio: "Pandas File I/O", chartstyles: "Chart Styles", controlflow: "Control Flow", lambdamap: "Lambda, map & filter", pkgimports: "Modules & packages", stdlib: "Standard library", fhreadwrite: "Read & Write", fhwrite: "Writing Files", fhbinary: "Binary Files", fhcopy: "Copying Files", fhfolders: "Folders & Paths", fhinterview: "Interview", commonerrors: "Common Errors", recipes: "Recipes", condlogic: "Conditional Logic", binning: "Binning", mergeconcat: "Merge vs Concat", identifiers: "Exclude Identifiers", dataprep: "Data Prep Steps", features: "Feature Engineering Steps", selection: "Feature Selection", scaling: "Feature Scaling", pipeline: "End-to-End Pipeline", interviewchurn: "Churn Example", interviewbnpl: "BNPL Example", interviewretail: "Retail Example", tokenization: "Tokenization", nlpcleaning: "Cleaning & Stop Words", stemlemma: "Stemming vs Lemmatization", posner: "POS & Named Entities", vectorize: "Text to Numbers", nlpexample: "One Example, Every Step", nlppipeline: "Pipeline & Interview", dmdesign: "Design: Levels, ER, Normalization & Physical", dmwarehouse: "Warehouse: Star Schema & SCD", dmphys: "Physical Design", dminterview: "Interview Approach", gbpivot: "GroupBy vs Pivot", dbconnect: "Connect & Query", tips: "Exam Tips" };
 
 const overlay = document.getElementById("modal-overlay");
 const modalTag = document.getElementById("modal-tag");
