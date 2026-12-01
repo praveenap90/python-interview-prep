@@ -4250,6 +4250,9 @@ else:
           <li><strong>PDF</strong> (probability density function) is for <strong>measurements</strong>: &ldquo;How concentrated is the probability around this value?&rdquo;</li>
           <li><strong>CDF</strong> (cumulative distribution function) works for <strong>both</strong>: &ldquo;What is the chance of this value or less?&rdquo;</li>
         </ul>
+        <h4>In simple terms</h4>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:10px 0 14px;"><div style="border:1px solid var(--rule); border-radius:10px; padding:14px 16px; background:var(--card-bg);"><div style="font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft);">For counts</div><h4 style="margin:2px 0 6px;">PMF</h4><p style="font-weight:600; margin:0 0 8px;">What is the chance of exactly this value?</p><p style="margin:0 0 8px;">Think of homes sold in a day: 0, 1, 2, 3 and so on. Each number gets its own bar. If the bar at 6 is 15%, exactly 6 homes sell on 15% of days.</p><p style="margin:0; padding-top:8px; border-top:1px solid var(--rule); font-size:13px; color:var(--ink-soft);">All the bars add up to 100%.</p></div><div style="border:1px solid var(--rule); border-radius:10px; padding:14px 16px; background:var(--card-bg);"><div style="font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft);">For measurements</div><h4 style="margin:2px 0 6px;">PDF</h4><p style="font-weight:600; margin:0 0 8px;">Where is the probability concentrated?</p><p style="margin:0 0 8px;">Think of a home&rsquo;s sale price. The chance of exactly $286,000.00 is essentially 0, so you ask about a range instead, like $250K to $350K. That chance is the area under the curve between the two points (about 33% here).</p><p style="margin:0; padding-top:8px; border-top:1px solid var(--rule); font-size:13px; color:var(--ink-soft);">The total area is 100%. A point&rsquo;s height is a density, not a probability, so it can be above 1.</p></div><div style="border:1px solid var(--rule); border-radius:10px; padding:14px 16px; background:var(--card-bg);"><div style="font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft);">For both</div><h4 style="margin:2px 0 6px;">CDF</h4><p style="font-weight:600; margin:0 0 8px;">What is the chance of this value or less?</p><p style="margin:0 0 8px;">If CDF($300K) is about 50%, then about half of homes sell for $300K or less. It is a running total, like a progress bar filling from 0% to 100%.</p><p style="margin:0; padding-top:8px; border-top:1px solid var(--rule); font-size:13px; color:var(--ink-soft);">It only ever goes up, never down.</p></div></div>
+        <div style="border-left:3px solid var(--ochre); padding:4px 0 4px 14px; margin:8px 0 16px;"><p style="margin:0;"><strong>A bag of sand.</strong> The PMF is separate piles of sand, one per value, and each pile&rsquo;s size is its probability. The PDF is sand spread smoothly along a line, where the amount between two marks is the area. The CDF is the total sand collected from the left up to your mark.</p></div>
         <h4>1. Side by side</h4>
         <table style="table-layout:fixed; width:100%;">
           <tr><th style="width:22%"></th><th style="width:24%">PMF</th><th style="width:27%">PDF</th><th style="width:27%">CDF</th></tr>
@@ -4262,17 +4265,18 @@ else:
           <tr><td><strong>Total</strong></td><td>Bars sum to 1</td><td>Area under the curve = 1</td><td>Ends at 1</td></tr>
         </table>
         <h4>2. Try it: one slider, two linked charts</h4>
-        <p>Pick a variable and drag the threshold. The left chart shows the PMF bars or the PDF curve, with the part up to your threshold in a solid colour. The right chart shows the CDF with a dot at the same threshold. The tile gives the same number both ways: the solid area on the left equals the height of the dot on the right.</p>
+        <p>Pick a variable and drag the threshold. The left chart shows the PMF bars or the PDF curve, with the part up to your threshold in a solid colour. The right chart shows the CDF with a dot at the same threshold. The first tile gives the same number both ways: the solid area on the left equals the height of the dot on the right. Switch to <strong>$ millions</strong> to see a density go above 1.</p>
         <div id="pdc" style="border:1px solid var(--rule); border-radius:10px; padding:14px; background:var(--card-bg); margin:10px 0 14px;">
           <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:10px;">
             <label>Variable <select id="pdcVar" onchange="pdcReset()" style="padding:6px 8px; border:1px solid var(--rule); border-radius:6px; background:var(--card-bg); color:var(--ink);">
               <option value="p">Homes sold per day (discrete, Poisson mean 5)</option>
               <option value="l">Sale price in $K (continuous, log-normal)</option>
+              <option value="m">Sale price in $ millions (same data, new unit)</option>
             </select></label>
             <label style="flex:1; min-width:200px;">Threshold x: <strong id="pdcXv"></strong>
               <input id="pdcX" type="range" min="0" max="15" step="1" value="6" oninput="pdcDraw()" style="width:100%; display:block;" aria-label="Threshold x"></label>
           </div>
-          <div id="pdcTile" aria-live="polite" style="background:var(--pine-tint); border-radius:8px; padding:10px 12px; margin-bottom:10px; color:var(--ink);"></div>
+          <div id="pdcTile" aria-live="polite" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:10px; color:var(--ink);"></div>
           <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px;">
             <svg id="pdcA" viewBox="0 0 360 220" role="img" aria-label="PMF or PDF chart" style="width:100%; height:auto;"></svg>
             <svg id="pdcB" viewBox="0 0 360 220" role="img" aria-label="CDF chart" style="width:100%; height:auto;"></svg>
@@ -4322,7 +4326,7 @@ round(quad(d.pdf, 0, 300)[0], 3)</pre></td><td><pre style="white-space:pre-wrap;
         <h4>Common mix-ups</h4>
         <table style="table-layout:fixed; width:100%;">
           <tr><th style="width:40%">Mix-up</th><th style="width:60%">Why it is wrong</th></tr>
-          <tr><td>&ldquo;The PDF value is the probability.&rdquo;</td><td>For continuous data it is a density and can be above 1. Only the area under the curve is a probability.</td></tr>
+          <tr><td>&ldquo;The PDF value is the probability.&rdquo;</td><td>For continuous data it is a density and can be above 1 (switch the slider to $ millions to see it). Only the area under the curve is a probability.</td></tr>
           <tr><td>&ldquo;P(X = exact value) is zero, so that value is impossible.&rdquo;</td><td>Not so. It only means a single point carries no area. Values near it still happen.</td></tr>
           <tr><td>&ldquo;Use pmf for a normal distribution.&rdquo;</td><td>A continuous variable has no pmf. Use <code>pdf</code> for the curve and <code>cdf</code> for probabilities.</td></tr>
           <tr><td>&ldquo;&lt; and ≤ are different for continuous data.&rdquo;</td><td>They are the same, because one point has zero probability. For counts they differ: <code>cdf(6)</code> includes 6.</td></tr>
@@ -12157,12 +12161,14 @@ const modalBody = document.getElementById("modal-body");
 function pdcErf(x){var s=x<0?-1:1;x=Math.abs(x);var t=1/(1+0.3275911*x);var y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
 function pdcPois(k){var p=Math.exp(-5);for(var i=1;i<=k;i++)p*=5/i;return p;}
 function pdcCfg(){
-  var disc=document.getElementById('pdcVar').value==='p';
-  if(disc) return {disc:true,min:0,max:15,step:1,start:6,
+  var v=document.getElementById('pdcVar').value;
+  if(v==='p') return {disc:true,min:0,max:15,step:1,start:6,
     f:pdcPois,F:function(k){var s=0;for(var i=0;i<=k;i++)s+=pdcPois(i);return s;},col:'#2f6fc4',xl:'homes sold per day'};
-  return {disc:false,min:0,max:700,step:5,start:300,
-    f:function(v){return v<=0?0:Math.exp(-Math.pow(Math.log(v)-5.7,2)/0.32)/(v*0.4*Math.sqrt(2*Math.PI));},
-    F:function(v){return v<=0?0:0.5*(1+pdcErf((Math.log(v)-5.7)/(0.4*Math.SQRT2)));},col:'#1d9e75',xl:'sale price ($K)'};
+  var sc=v==='m'?1000:1;
+  return {disc:false,sc:sc,min:0,max:sc===1?700:0.7,step:sc===1?5:0.005,start:sc===1?300:0.3,
+    f:function(x){var y=x*sc;return y<=0?0:sc*Math.exp(-Math.pow(Math.log(y)-5.7,2)/0.32)/(y*0.4*Math.sqrt(2*Math.PI));},
+    F:function(x){var y=x*sc;return y<=0?0:0.5*(1+pdcErf((Math.log(y)-5.7)/(0.4*Math.SQRT2)));},
+    col:'#1d9e75',xl:sc===1?'sale price ($K)':'sale price ($M)'};
 }
 function pdcReset(){
   var c=pdcCfg(),el=document.getElementById('pdcX');if(!el)return;
@@ -12181,7 +12187,7 @@ function pdcDraw(){
   function frame(title,ytop,yl){
     var s='<text x="'+L+'" y="14" font-size="12" font-weight="600" fill="#211f1a">'+title+'</text>';
     yl.forEach(function(t){var y=t[0];s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="'+grid+'" stroke-width="1"/><text x="'+(L-5)+'" y="'+(y+4)+'" font-size="10" text-anchor="end" fill="'+ink+'">'+t[1]+'</text>';});
-    var xt=c.disc?[0,5,10,15]:[0,200,400,600];
+    var xt=c.disc?[0,5,10,15]:(c.sc===1?[0,200,400,600]:[0,0.2,0.4,0.6]);
     xt.forEach(function(v){s+='<text x="'+X(v)+'" y="'+(T+ph+14)+'" font-size="10" text-anchor="middle" fill="'+ink+'">'+v+'</text>';});
     s+='<text x="'+(L+pw/2)+'" y="'+(H-4)+'" font-size="10" text-anchor="middle" fill="'+ink+'">'+c.xl+'</text>';
     return s;
@@ -12211,14 +12217,17 @@ function pdcDraw(){
   b+='<circle cx="'+X(cx)+'" cy="'+YB(fx)+'" r="5" fill="'+c.col+'" stroke="#ffffff" stroke-width="2"/>';
   document.getElementById('pdcB').innerHTML=b;
   var pct=(fx*100).toFixed(1)+'%';
-  document.getElementById('pdcXv').textContent=cx;
+  var lab=c.disc?cx:(c.sc===1?'$'+cx+'K':'$'+cx.toFixed(2)+'M');
+  document.getElementById('pdcXv').textContent=lab;
+  var fm=function(l,n){return '<div style="background:var(--pine-tint);border-radius:8px;padding:10px 12px;"><div style="font-size:12px;color:var(--ink-soft);">'+l+'</div><div style="font-size:22px;font-weight:600;">'+n+'</div></div>';};
   var tile,note;
   if(c.disc){
-    tile='<strong>P(X ≤ '+cx+') = '+pct+'</strong> &nbsp;|&nbsp; P(X = '+cx+') = '+(c.f(cx)*100).toFixed(1)+'%';
+    tile=fm('P(X ≤ '+cx+')',pct)+fm('P(X = '+cx+')',(c.f(cx)*100).toFixed(1)+'%')+fm('P(X > '+cx+')',((1-fx)*100).toFixed(1)+'%');
     note='Left: the solid bars add up to '+pct+'. Right: the dot sits at the same height. The single bar at '+cx+' is a real probability of '+(c.f(cx)*100).toFixed(1)+'%.';
   } else {
-    tile='<strong>P(X ≤ $'+cx+'K) = '+pct+'</strong> &nbsp;|&nbsp; density at '+cx+' = '+c.f(cx).toFixed(5)+' per $K (not a probability)';
-    note='Left: the shaded area up to '+cx+' is '+pct+'. Right: the dot sits at the same height. The curve height itself is a density, so P(X = exactly '+cx+') = 0.';
+    var q=function(z){var v=Math.exp(5.7+z*0.4)/c.sc;return c.sc===1?'$'+Math.round(v)+'K':'$'+v.toFixed(2)+'M';};
+    tile=fm('P(X ≤ x)',pct)+fm('P(X = x), one exact price','0%')+fm('Density at x (not a probability)',c.f(cx).toFixed(c.sc===1?5:2));
+    note=(c.sc===1?'':'Same homes and same probabilities, but in $ millions the density is above 1, which shows it is not a probability. ')+'Left: the shaded area up to '+lab+' is '+pct+'. Right: the dot sits at the same height. Middle 80% of prices: '+q(-1.2816)+' to '+q(1.2816)+' (CDF at 10% and 90%).';
   }
   document.getElementById('pdcTile').innerHTML=tile;
   document.getElementById('pdcNote').textContent=note;
